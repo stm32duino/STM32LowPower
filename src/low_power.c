@@ -24,6 +24,21 @@
 #include "stm32yyxx_ll_cortex.h"
 #include "stm32yyxx_ll_pwr.h"
 
+#if !defined(CORE_CRITICAL_SECTION)
+/* Provided by the core since 3.2.0 */
+static inline uint32_t core_critical_enter(void)
+{
+  uint32_t primask = __get_PRIMASK();
+  __disable_irq();
+  return primask;
+}
+
+static inline void core_critical_exit(uint32_t primask)
+{
+  __set_PRIMASK(primask);
+}
+#endif
+
 #if defined(HAL_PWR_MODULE_ENABLED) && !defined(HAL_PWR_MODULE_ONLY)
 
 #if defined(HAL_UART_MODULE_ENABLED) && !defined(HAL_UART_MODULE_ONLY) \
@@ -174,7 +189,9 @@ void LowPower_init()
 {
 #if defined(__HAL_RCC_PWR_CLK_ENABLE)
   /* Enable Power Clock */
+  uint32_t primask = core_critical_enter();
   __HAL_RCC_PWR_CLK_ENABLE();
+  core_critical_exit(primask);
 #endif
 
 #if defined(PWR_CR_DBP) || defined(PWR_CR1_DBP) || defined(PWR_DBPR_DBP)
@@ -737,7 +754,9 @@ void LowPower_sleep(uint32_t regulator)
   // In case of LowPower Regulator used for sleep, restore Main regulator on exit
   if (regulator == PWR_LOWPOWERREGULATOR_ON) {
 #if defined(__HAL_RCC_PWR_CLK_ENABLE)
+    uint32_t primask = core_critical_enter();
     __HAL_RCC_PWR_CLK_ENABLE();
+    core_critical_exit(primask);
 #endif
     HAL_PWREx_DisableLowPowerRunMode();
 
