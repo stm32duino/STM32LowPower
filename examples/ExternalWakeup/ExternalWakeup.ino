@@ -11,6 +11,8 @@
   Warning: depending on boards, and its button hardware implementation,
            it may be required to adapt INPUT_PULLUP/INPUT_PULLDOWN parameter
            in pinMode(pin, XXX)
+  Note: an RTC alarm armed by a previous sketch is kept in the RTC domain and
+        can wake up the board immediately, see README "Important" notes.
 
   This example code is in the public domain.
 */
