@@ -39,7 +39,9 @@ static inline void core_critical_exit(uint32_t primask)
 }
 #endif
 
-#if defined(HAL_PWR_MODULE_ENABLED) && !defined(HAL_PWR_MODULE_ONLY)
+#if !defined(HAL_PWR_MODULE_ONLY) && \
+    (defined(HAL_PWR_MODULE_ENABLED) || (defined(USE_HAL_PWR_MODULE) && (USE_HAL_PWR_MODULE == 1)))
+
 
 #if defined(HAL_UART_MODULE_ENABLED) && !defined(HAL_UART_MODULE_ONLY) \
   && (defined(UART_IT_WUF) || defined(LPUART1_BASE))
@@ -52,8 +54,12 @@ extern "C" {
 
 #if defined(UART_WKUP_SUPPORT)
 /* Save UART handler for callback */
+#if defined(USE_HALV2_DRIVER)
+static hal_uart_handle_t *WakeUpUart = NULL;
+#else
 static UART_HandleTypeDef *WakeUpUart = NULL;
-#endif
+#endif /* USE_HALV2_DRIVER */
+#endif /* UART_WKUP_SUPPORT */
 /* Save callback pointer */
 static void (*WakeUpUartCb)(void) = NULL;
 
@@ -187,6 +193,17 @@ const WakePinSel WakeupPinSel[] = {
   */
 void LowPower_init()
 {
+#if defined(USE_HALV2_DRIVER)
+  /* Ensure that HSIS is wake-up system clock */
+  HAL_RCC_SetClockAfterWakeFromStop(HAL_RCC_STOP_WAKEUPCLOCK_HSIS);
+  /* Check if the system was resumed from StandBy mode */
+  if (HAL_PWR_GetPreviousSystemPowerMode() != HAL_PWR_SYSTEM_RUN_MODE) {
+    /* Clear Standby and Stop flags */
+    HAL_PWR_CleanPreviousSystemPowerMode();
+  }
+  /* Clear all related wakeup flags */
+  HAL_PWR_LP_CleanWakeupSource(HAL_PWR_WAKEUP_SOURCE_ALL);
+#else
 #if defined(__HAL_RCC_PWR_CLK_ENABLE)
   /* Enable Power Clock */
   uint32_t primask = core_critical_enter();
@@ -212,6 +229,7 @@ void LowPower_init()
 #endif
   /* Clear all related wakeup flags */
   __HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
+#endif /* USE_HALV2_DRIVER */
 }
 
 /**
@@ -223,7 +241,55 @@ void LowPower_init()
 void LowPower_EnableWakeUpPin(pin_size_t pin, PinStatus mode)
 {
   PinName p = digitalPinToPinName(pin);
-#if defined(PWR_WAKEUP_SELECT_0) || defined(PWR_WAKEUP1_SOURCE_SELECTION_0)
+#if defined(USE_HALV2_DRIVER)
+  uint32_t wkup_pin = 0U;
+  if (p != NC) {
+#if defined(HAL_PWR_WAKEUP_PIN_1)
+    if (p == SYS_WKUP1) {
+      wkup_pin = HAL_PWR_WAKEUP_PIN_1;
+    }
+#endif
+#if defined(HAL_PWR_WAKEUP_PIN_2)
+    if (p == SYS_WKUP2) {
+      wkup_pin = HAL_PWR_WAKEUP_PIN_2;
+    }
+#endif
+#if defined(HAL_PWR_WAKEUP_PIN_3)
+    if (p == SYS_WKUP3) {
+      wkup_pin = HAL_PWR_WAKEUP_PIN_3;
+    }
+#endif
+#if defined(HAL_PWR_WAKEUP_PIN_4)
+    if (p == SYS_WKUP4) {
+      wkup_pin = HAL_PWR_WAKEUP_PIN_4;
+    }
+#endif
+#if defined(HAL_PWR_WAKEUP_PIN_5)
+    if (p == SYS_WKUP5) {
+      wkup_pin = HAL_PWR_WAKEUP_PIN_5;
+    }
+#endif
+#if defined(HAL_PWR_WAKEUP_PIN_6)
+    if (p == SYS_WKUP6) {
+      wkup_pin = HAL_PWR_WAKEUP_PIN_6;
+    }
+#endif
+#if defined(HAL_PWR_WAKEUP_PIN_7)
+    if (p == SYS_WKUP7) {
+      wkup_pin = HAL_PWR_WAKEUP_PIN_7;
+    }
+#endif
+    if (wkup_pin != 0U) {
+      hal_pwr_wakeup_pin_config_t wkup_config = {
+        .polarity = (mode != RISING) ? HAL_PWR_WAKEUP_PIN_POLARITY_LOW : HAL_PWR_WAKEUP_PIN_POLARITY_HIGH,
+        .pull = HAL_PWR_WAKEUP_PIN_PULL_NO
+      };
+      if (HAL_PWR_LP_SetConfigWakeupPin(wkup_pin, &wkup_config) == HAL_OK) {
+        HAL_PWR_LP_EnableWakeupPin(wkup_pin);
+      }
+    }
+  }
+#elif defined(PWR_WAKEUP_SELECT_0) || defined(PWR_WAKEUP1_SOURCE_SELECTION_0)
   /* Two cases:
    * 1- STM32U5 and STM32WBA provides a compatible way to configure
    *    the wakeup pin using HAL_PWR_EnableWakeUpPin but only selection 0
@@ -562,7 +628,7 @@ void LowPower_EnableWakeUpPin(pin_size_t pin, PinStatus mode)
       HAL_PWR_EnableWakeUpPin(wkup_pin);
     }
   }
-#endif /* !PWR_WAKEUP_SELECT_0 && !PWR_WAKEUP1_SOURCE_SELECTION_0 */
+#endif /* USE_HALV2_DRIVER */
 }
 
 #if defined(PWR_CSR_REGLPF)
@@ -743,7 +809,10 @@ void LowPower_sleep(uint32_t regulator)
   HAL_SuspendTick();
 
   /* Enter Sleep Mode , wake up is done once User push-button is pressed */
-#if defined(PWR_SLEEPENTRY_WFI)
+#if defined(USE_HALV2_DRIVER)
+  (void)regulator;
+  HAL_PWR_EnterSleepMode(HAL_PWR_LOW_PWR_MODE_WFI);
+#elif defined(PWR_SLEEPENTRY_WFI)
   HAL_PWR_EnterSLEEPMode(regulator, PWR_SLEEPENTRY_WFI);
 #else
   (void)regulator;
@@ -794,10 +863,26 @@ void LowPower_stop(serial_t *obj)
 
 #if defined(UART_WKUP_SUPPORT)
   if (WakeUpUart != NULL) {
+#if defined(USE_HALV2_DRIVER)
+    HAL_UART_EnableStopMode(WakeUpUart);
+#else
     HAL_UARTEx_EnableStopMode(WakeUpUart);
+#endif
   }
 #endif
-#if defined(STM32WB0x) || defined(STM32WL3x)
+#if defined(USE_HALV2_DRIVER)
+  /* Select HSIS as system clock source after Wake Up from Stop mode */
+  HAL_RCC_SetClockAfterWakeFromStop(HAL_RCC_STOP_WAKEUPCLOCK_HSIS);
+  /* Enter Stop mode: HSIK, required as U(S)ART kernel clock, is only available in Stop 0 */
+#if defined(UART_WKUP_SUPPORT)
+  if (WakeUpUart != NULL) {
+    HAL_PWR_EnterStopMode(HAL_PWR_LOW_PWR_MODE_WFI, HAL_PWR_STOP0_MODE);
+  } else
+#endif
+  {
+    HAL_PWR_EnterStopMode(HAL_PWR_LOW_PWR_MODE_WFI, HAL_PWR_STOP1_MODE);
+  }
+#elif defined(STM32WB0x) || defined(STM32WL3x)
   __HAL_PWR_CLEAR_FLAG(PWR_FLAG_DEEPSTOPF);
   __HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
   PWR_DEEPSTOPTypeDef configDEEPSTOP;
@@ -886,7 +971,11 @@ void LowPower_stop(serial_t *obj)
   if (WakeUpUart != NULL) {
     /* In case of WakeUp from UART, reset its clock source to HSI */
     uart_config_lowpower(obj);
+#if defined(USE_HALV2_DRIVER)
+    HAL_UART_DisableStopMode(WakeUpUart);
+#else
     HAL_UARTEx_DisableStopMode(WakeUpUart);
+#endif
   }
 #else
   UNUSED(obj);
@@ -912,7 +1001,9 @@ void LowPower_standby()
   __disable_irq();
 
   /* Clear wakeup flags */
-#if defined(PWR_FLAG_WU)
+#if defined(USE_HALV2_DRIVER)
+  HAL_PWR_LP_CleanWakeupSource(HAL_PWR_WAKEUP_SOURCE_ALL);
+#elif defined(PWR_FLAG_WU)
   __HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
 #elif defined(PWR_CPUCR_CSSF)
   __HAL_PWR_CLEAR_FLAG(PWR_CPUCR_CSSF);
@@ -939,7 +1030,11 @@ void LowPower_standby()
            will make system enter in Stop2 mode. */
   LL_C2_PWR_SetPowerMode(LL_PWR_MODE_STANDBY);
 #endif
+#if defined(USE_HALV2_DRIVER)
+  HAL_PWR_EnterStandbyMode();
+#else
   HAL_PWR_EnterSTANDBYMode();
+#endif
 #endif /* !STM32WB0x || STM32WL3x */
 }
 
@@ -954,7 +1049,9 @@ void LowPower_shutdown(bool isRTC)
   __disable_irq();
 
   /* Clear wakeup flags */
-#if defined(PWR_FLAG_WU)
+#if defined(USE_HALV2_DRIVER)
+  HAL_PWR_LP_CleanWakeupSource(HAL_PWR_WAKEUP_SOURCE_ALL);
+#elif defined(PWR_FLAG_WU)
   __HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
 #elif defined(PWR_CPUCR_CSSF)
   __HAL_PWR_CLEAR_FLAG(PWR_CPUCR_CSSF);
@@ -1011,6 +1108,24 @@ void LowPower_shutdown(bool isRTC)
 void LowPower_EnableWakeUpUart(serial_t *serial, voidFuncPtr callback)
 {
 #if defined(UART_WKUP_SUPPORT)
+#if defined(USE_HALV2_DRIVER)
+  if (serial == NULL) {
+    return;
+  }
+  /* Save Uart handler and Serial object */
+  WakeUpUart = &(serial->handle);
+  USART_TypeDef *uartx = (USART_TypeDef *)((uint32_t)WakeUpUart->instance);
+
+  /* make sure that no UART transfer is on-going */
+  while (LL_USART_IsActiveFlag_BUSY(uartx) != 0U);
+  /* make sure that UART is ready to receive */
+  while (LL_USART_IsActiveFlag_REACK(uartx) == 0U);
+
+  /* set the wake-up event: specify wake-up on RXNE flag */
+  HAL_UART_SetStopModeWkUpSource(WakeUpUart, HAL_UART_WAKEUP_ON_READDATA_NONEMPTY);
+  /* Enable the UART Wake UP from STOPx mode Interrupt */
+  LL_USART_EnableIT_WKUP(uartx);
+#else
 #ifdef IS_UART_WAKEUP_SELECTION
   UART_WakeUpTypeDef WakeUpSelection;
   if (serial == NULL) {
@@ -1035,6 +1150,7 @@ void LowPower_EnableWakeUpUart(serial_t *serial, voidFuncPtr callback)
   /* Enable the UART Wake UP from STOPx mode Interrupt */
   __HAL_UART_ENABLE_IT(WakeUpUart, UART_IT_WUF);
 #endif
+#endif /* USE_HALV2_DRIVER */
 #else
   UNUSED(serial);
 #endif
@@ -1059,6 +1175,6 @@ WEAK void SystemClock_ConfigFromStop(void)
 }
 #endif
 
-#endif /* HAL_PWR_MODULE_ENABLED  && !HAL_PWR_MODULE_ONLY */
+#endif /* !HAL_PWR_MODULE_ONLY && ( HAL_PWR_MODULE_ENABLED  || USE_HAL_PWR_MODULE...) */
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

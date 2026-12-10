@@ -60,12 +60,22 @@ enable an I2C peripheral in low power mode. See board documentation for low powe
 > * RTC used as Wakeup source requires to have LSE or LSI as clock source. If one of them is used nothing is changed else it will configure it to use LSI clock source. One exception exists when `SHUTDOWN_MODE` is requested and `PWR_CR1_LPMS` is defined, in that case LSE is required. So, if the board does not have LSE, it will fail.
 >
 > * The board will restart when exit shutdown mode.
+>
+> * The RTC (backup) domain is neither reset by a system reset nor by flashing a new sketch, and it is also kept while VBAT is supplied.
+>   An RTC alarm or wakeup timer previously armed (for example by the `TimedWakeup` example or an RTC alarm sketch) with its flag still set
+>   is a pending wakeup event: the board then exits shutdown/deep sleep mode immediately and seems to ignore the other wakeup sources (wakeup pin, ...).
+>   In that case, remove all power supplies (including VBAT) or reset the RTC domain (backup domain reset) to clear it.
 
 > [!Important]
 > For STM32WB0x and STM32WL3x:
 > * board will restart when exit shutdown mode and deep sleep.
 > * Shutdown wakeup only with reset pin.
 > * Wakeup from UART not supported.
+
+> [!Important]
+> For STM32C5xx:
+> * `deepSleep()` enters Stop 1 mode, or Stop 0 mode when a UART is used as Wakeup source (the U(S)ART HSIK kernel clock is only available in Stop 0).
+> * `shutdown()` enters Standby mode (no Shutdown mode).
 
 ## Hardware state
 
