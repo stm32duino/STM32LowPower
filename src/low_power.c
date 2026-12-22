@@ -194,8 +194,10 @@ const WakePinSel WakeupPinSel[] = {
 void LowPower_init()
 {
 #if defined(USE_HALV2_DRIVER)
+#if defined(RCC_CFGR1_STOPWUCK)
   /* Ensure that HSIS is wake-up system clock */
   HAL_RCC_SetClockAfterWakeFromStop(HAL_RCC_STOP_WAKEUPCLOCK_HSIS);
+#endif
   /* Check if the system was resumed from StandBy mode */
   if (HAL_PWR_GetPreviousSystemPowerMode() != HAL_PWR_SYSTEM_RUN_MODE) {
     /* Clear Standby and Stop flags */
@@ -871,8 +873,11 @@ void LowPower_stop(serial_t *obj)
   }
 #endif
 #if defined(USE_HALV2_DRIVER)
+#if defined(RCC_CFGR1_STOPWUCK)
   /* Select HSIS as system clock source after Wake Up from Stop mode */
   HAL_RCC_SetClockAfterWakeFromStop(HAL_RCC_STOP_WAKEUPCLOCK_HSIS);
+#endif
+#if defined(LL_PWR_STOP1_MODE)
   /* Enter Stop mode: HSIK, required as U(S)ART kernel clock, is only available in Stop 0 */
 #if defined(UART_WKUP_SUPPORT)
   if (WakeUpUart != NULL) {
@@ -882,6 +887,10 @@ void LowPower_stop(serial_t *obj)
   {
     HAL_PWR_EnterStopMode(HAL_PWR_LOW_PWR_MODE_WFI, HAL_PWR_STOP1_MODE);
   }
+#else
+  /* Single Stop mode, no wake-up system clock selection */
+  HAL_PWR_EnterStopMode(HAL_PWR_LOW_PWR_MODE_WFI, HAL_PWR_STOP_MODE);
+#endif
 #elif defined(STM32WB0x) || defined(STM32WL3x)
   __HAL_PWR_CLEAR_FLAG(PWR_FLAG_DEEPSTOPF);
   __HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);
