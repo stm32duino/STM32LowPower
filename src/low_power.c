@@ -1,6 +1,6 @@
 /**
   ******************************************************************************
-  * @file    LowPower.c
+  * @file    low_power.c
   * @author  Frederic Pillon
   * @brief   Provides a Low Power interface
   *
@@ -186,11 +186,6 @@ const WakePinSel WakeupPinSel[] = {
 #define PWR_FLAG_SB PWR_FLAG_SBF
 #endif
 
-/**
-  * @brief  Initialize low power mode
-  * @param  None
-  * @retval None
-  */
 void LowPower_init()
 {
 #if defined(USE_HALV2_DRIVER)
@@ -234,12 +229,6 @@ void LowPower_init()
 #endif /* USE_HALV2_DRIVER */
 }
 
-/**
-  * @brief  Configure a pin as wakeup source if compatible.
-  * @param  pin: pin to configure
-  * @param  mode: pin mode (edge or state). The configuration have to be compatible.
-  * @retval None
-  */
 void LowPower_EnableWakeUpPin(pin_size_t pin, PinStatus mode)
 {
   PinName p = digitalPinToPinName(pin);
@@ -787,11 +776,6 @@ void SystemClock_Decrease(void)
 }
 #endif
 
-/**
-  * @brief  Enable the sleep mode.
-  * @param  None
-  * @retval None
-  */
 void LowPower_sleep(uint32_t regulator)
 {
 
@@ -844,11 +828,6 @@ void LowPower_sleep(uint32_t regulator)
   }
 }
 
-/**
-  * @brief  Enable the stop mode.
-  * @param  obj : pointer to serial_t structure
-  * @retval None
-  */
 void LowPower_stop(serial_t *obj)
 {
   __disable_irq();
@@ -999,11 +978,6 @@ void LowPower_stop(serial_t *obj)
 }
 
 
-/**
-  * @brief  Enable the standby mode. The board reset when leaves this mode.
-  * @param  None
-  * @retval None
-  */
 void LowPower_standby()
 {
 #if !defined(STM32WB0x) && !defined(STM32WL3x)
@@ -1047,12 +1021,6 @@ void LowPower_standby()
 #endif /* !STM32WB0x || STM32WL3x */
 }
 
-/**
-  * @brief  Enable the shutdown mode.The board reset when leaves this mode.
-  *         If shutdown mode not available, use standby mode instead.
-  * @param  boolean true if RTC is configured, in that case LSE is required
-  * @retval None
-  */
 void LowPower_shutdown(bool isRTC)
 {
   __disable_irq();
@@ -1105,15 +1073,6 @@ void LowPower_shutdown(bool isRTC)
 #endif /* !STM32WB0x */
 }
 
-/**
-  * @brief  Configure the UART as a wakeup source. A callback can be called when
-  *         the chip leaves the low power mode. See board datasheet to check
-  *         with which low power mode the UART is compatible.
-  * Warning This function will change UART clock source to HSI
-  * @param  serial: pointer to serial
-  * @param  callback: pointer to callback
-  * @retval None
-  */
 void LowPower_EnableWakeUpUart(serial_t *serial, voidFuncPtr callback)
 {
 #if defined(UART_WKUP_SUPPORT)
@@ -1167,13 +1126,7 @@ void LowPower_EnableWakeUpUart(serial_t *serial, voidFuncPtr callback)
   WakeUpUartCb = callback;
 }
 
-/**
-  * @brief  Configures system clock and system IP clocks after wake-up from STOP
-  * @note   Weaked function which can be redefined by user at the sketch level.
-  *         By default, call 'SystemClock_Config()'.
-  * @param  None
-  * @retval None
-  */
+/* Weak: can be redefined at the sketch level */
 WEAK void SystemClock_ConfigFromStop(void)
 {
   configIPClock();
