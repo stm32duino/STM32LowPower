@@ -1,0 +1,53 @@
+{
+  "cores": [
+    {
+      "maintainer": "STMicroelectronics",
+      "architecture": "stm32",
+      "boards": [
+      ],
+      "sketches": [
+        {
+          "pattern": "^[^F][^1].*",
+          "applicable": true,
+          "boards": [
+            "NUCLEO_C031C6",
+            "NUCLEO_C562RE",
+            "NUCLEO_F091RC",
+            "NUCLEO_F103RB",
+            "NUCLEO_F207ZG",
+            "NUCLEO_F303RE",
+            "NUCLEO_F429ZI",
+            "NUCLEO_F767ZI",
+            "NUCLEO_G071RB",
+            "NUCLEO_G0B1RE",
+            "NUCLEO_G474RE",
+            "NUCLEO_H563ZI",
+            "NUCLEO_H743ZI2",
+            "NUCLEO_L073RZ",
+            "NUCLEO_L152RE",
+            "NUCLEO_L452REP",
+            "NUCLEO_L4R5ZI_P",
+            "NUCLEO_L552ZE_Q",
+            "NUCLEO_U083RC",
+            "NUCLEO_U575ZI_Q",
+            "NUCLEO_WB15CC",
+            "NUCLEO_WBA55CG",
+            "NUCLEO_WL55JC1"
+          ]
+        },
+        {
+          "pattern": "F1RTCDateRetention",
+          "applicable": true,
+          "boards": [ "NUCLEO_F103RB"]
+        },
+        {
+          "pattern": "RTC_Seconds",
+          "applicable": false,
+          "boards": [
+            "NUCLEO_C031C6"
+          ]
+        }
+      ]
+    }
+  ]
+}
