@@ -1,0 +1,19 @@
+<map id="src/low_power.c" name="src/low_power.c">
+<area shape="rect" id="Node000001" title="Provides a Low Power interface." alt="" coords="360,5,484,33"/>
+<area shape="rect" id="Node000002" href="$low__power_8h.html" title="Header for Low Power module." alt="" coords="146,81,248,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="379,35,252,78,250,73,384,32"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="272,81,340,109"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="404,32,341,75,338,70,399,35"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="364,81,480,109"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="424,31,424,67,420,64,420,36"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="504,81,674,109"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="452,31,548,74,543,75,452,36"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="697,81,848,109"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="485,31,698,77,693,78,485,36"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,157,122,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="176,109,101,152,99,147,170,110"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="146,157,248,184"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="199,107,199,142,195,140,195,111"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="271,157,330,184"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="216,107,273,148,268,148,215,112"/>
+</map>

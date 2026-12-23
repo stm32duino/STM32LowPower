@@ -1,0 +1,9 @@
+<map id="src/low_power.h" name="src/low_power.h">
+<area shape="rect" id="Node000001" title="Header for Low Power module." alt="" coords="134,5,260,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,122,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="176,33,101,76,99,71,170,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="146,81,248,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="199,32,199,67,195,64,195,35"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="271,81,330,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="216,31,273,72,268,72,215,36"/>
+</map>
