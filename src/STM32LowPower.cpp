@@ -46,23 +46,12 @@ STM32LowPower::STM32LowPower()
   _rtc_wakeup = false;
 }
 
-/**
-  * @brief  Initializes the low power mode
-  * @param  None
-  * @retval None
-  */
 void STM32LowPower::begin(void)
 {
   LowPower_init();
   _configured = true;
 }
 
-/**
-  * @brief  Enable the idle low power mode (STM32 sleep). Exit this mode on
-  *         interrupt or in n milliseconds.
-  * @param  ms: optional delay before leave the idle mode (default: 0).
-  * @retval None
-  */
 void STM32LowPower::idle(uint32_t ms)
 {
   if ((ms != 0) || _rtc_wakeup) {
@@ -75,12 +64,6 @@ void STM32LowPower::idle(uint32_t ms)
 #endif
 }
 
-/**
-  * @brief  Enable the sleep low power mode (STM32 sleep). Exit this mode on
-  *         interrupt or in n milliseconds.
-  * @param  ms: optional delay before leave the sleep mode (default: 0).
-  * @retval None
-  */
 void STM32LowPower::sleep(uint32_t ms)
 {
   if ((ms != 0) || _rtc_wakeup) {
@@ -96,12 +79,6 @@ void STM32LowPower::sleep(uint32_t ms)
 
 }
 
-/**
-  * @brief  Enable the deepsleep low power mode (STM32 stop). Exit this mode on
-  *         interrupt or in n milliseconds.
-  * @param  ms: optional delay before leave the deepSleep mode (default: 0).
-  * @retval None
-  */
 void STM32LowPower::deepSleep(uint32_t ms)
 {
   if ((ms != 0) || _rtc_wakeup) {
@@ -110,12 +87,6 @@ void STM32LowPower::deepSleep(uint32_t ms)
   LowPower_stop(_serial);
 }
 
-/**
-  * @brief  Enable the shutdown low power mode (STM32 shutdown or standby mode).
-  *          Exit this mode on interrupt or in n milliseconds.
-  * @param  ms: optional delay before leave the shutdown mode (default: 0).
-  * @retval None
-  */
 #if defined(STM32WB0x) || defined(STM32WL3x)
 void STM32LowPower::shutdown(void)
 {
@@ -134,17 +105,6 @@ void STM32LowPower::shutdown(uint32_t ms)
 }
 #endif
 
-/**
-  * @brief  Enable GPIO pin in interrupt mode. If the pin is a wakeup pin, it is
-  *         configured as wakeup source.
-  * @param  pin:  pin number
-  * @param  callback: pointer to callback function.
-  * @param  mode: pin interrupt mode (HIGH, LOW, RISING, FALLING or CHANGE)
-  * @param  LowPowerMode: Low power mode which will be used
-  *         (IDLE_MODE, SLEEP_MODE, DEEP_SLEEP_MODE, SHUTDOWN_MODE)
-  *         In case of SHUTDOWN_MODE only, Wakeup pin capability is activated
-  * @retval None
-  */
 void STM32LowPower::attachInterruptWakeup(pin_size_t pin, voidFuncPtr callback, PinStatus mode, LP_Mode LowPowerMode)
 {
   attachInterrupt(pin, callback, mode);
@@ -159,13 +119,6 @@ void STM32LowPower::attachInterruptWakeup(pin_size_t pin, voidFuncPtr callback, 
   }
 }
 
-/**
-  * @brief  Enable a serial interface as a wakeup source.
-  * @param  serial: pointer to an Uart
-  * @param  callback: pointer to callback function called when leave the low power
-  *                   mode.
-  * @retval None
-  */
 void STM32LowPower::enableWakeupFrom(Uart *serial, voidFuncPtr callback)
 {
   if (serial != NULL) {
@@ -176,14 +129,6 @@ void STM32LowPower::enableWakeupFrom(Uart *serial, voidFuncPtr callback)
   }
 }
 
-/**
-  * @brief  Attach a callback to a RTC alarm.
-  * @param  rtc: pointer to a STM32RTC. Can be NULL as RTC is a Singleton.
-  * @param  callback: pointer to callback function called when leave the low power
-  *                   mode.
-  * @param  data: optional pointer to callback data parameters (default NULL).
-  * @retval None
-  */
 void STM32LowPower::enableWakeupFrom(STM32RTC *rtc, voidFuncPtrParam callback, void *data)
 {
   if (rtc == NULL) {

@@ -1,6 +1,6 @@
 /**
   ******************************************************************************
-  * @file    LowPower.h
+  * @file    low_power.h
   * @author  Frederic Pillon
   * @brief   Header for Low Power module
   ******************************************************************************
@@ -54,14 +54,60 @@ extern "C" {
 /* Exported macro ------------------------------------------------------------*/
 /* Exported functions ------------------------------------------------------- */
 
+/**
+  * @brief  Initialize low power mode: clear the wakeup flags and, if available,
+  *         select HSI as system clock source after wakeup from Stop mode.
+  */
 void LowPower_init();
+
+/**
+  * @brief  Configure a pin as wakeup source if compatible.
+  * @param  pin: pin to configure
+  * @param  mode: pin mode (edge or state). It must be supported by the wakeup pin.
+  */
 void LowPower_EnableWakeUpPin(pin_size_t pin, PinStatus mode);
+
+/**
+  * @brief  Configure the UART as a wakeup source. See the datasheet to check
+  *         with which low power mode the UART is compatible.
+  * @param  serial: pointer to serial
+  * @param  callback: function called when the chip leaves the low power mode
+  */
 void LowPower_EnableWakeUpUart(serial_t *serial, voidFuncPtr callback);
+
+/**
+  * @brief  Enter Sleep mode.
+  * @param  regulator: regulator state in Sleep mode (`PWR_MAINREGULATOR_ON` or
+  *         `PWR_LOWPOWERREGULATOR_ON`), ignored on the series without this choice
+  */
 void LowPower_sleep(uint32_t regulator);
+
+/**
+  * @brief  Enter Stop mode.
+  * @param  obj: pointer to the serial used as wakeup source, or NULL
+  */
 void LowPower_stop(serial_t *obj);
+
+/**
+  * @brief  Enter Standby mode. The board resets when it leaves this mode.
+  * @note   Does nothing on STM32WB0x and STM32WL3x.
+  */
 void LowPower_standby();
+
+/**
+  * @brief  Enter Shutdown mode, or Standby mode if Shutdown is not available.
+  *         The board resets when it leaves this mode.
+  * @param  isRTC: true if the RTC is configured. Shutdown mode then requires LSE,
+  *         otherwise Standby mode is used.
+  */
 void LowPower_shutdown(bool isRTC);
-/* Weaked function */
+
+/**
+  * @brief  Configure the system clock and the peripheral clocks after wakeup from
+  *         Stop mode.
+  * @note   Weak function which can be redefined at the sketch level.
+  *         By default, it calls configIPClock() then SystemClock_Config().
+  */
 void SystemClock_ConfigFromStop(void);
 #ifdef __cplusplus
 }

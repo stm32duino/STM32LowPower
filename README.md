@@ -97,3 +97,7 @@ are lost and system basically reboots.
 
 You can find the source files at  
 https://github.com/stm32duino/STM32LowPower
+
+## Documentation
+
+See the [STM32LowPower API documentation](https://stm32duino.github.io/STM32LowPower/).

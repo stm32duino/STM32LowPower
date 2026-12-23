@@ -1,0 +1,13 @@
+site_name: STM32duino Low Power
+site_description: STM32duino Low Power Arduino library API reference
+site_url: https://stm32duino.github.io/STM32LowPower/
+repo_name: stm32duino/STM32LowPower
+repo_url: https://github.com/stm32duino/STM32LowPower
+docs_dir: api-docs/html
+
+theme:
+  name: material
+
+extra:
+  version:
+    provider: mike
